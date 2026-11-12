@@ -1335,6 +1335,38 @@
           "totalAmount": {
             "type": "string"
           },
+          "buyerReport": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "received",
+              "not_received",
+              null
+            ]
+          },
+          "buyerReportedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "sellerReport": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "fulfilled",
+              null
+            ]
+          },
+          "sellerReportedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "statusUpdatedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
           "createdAt": {
             "type": "string",
             "nullable": true,
@@ -1358,6 +1390,11 @@
           "status",
           "cancelReason",
           "totalAmount",
+          "buyerReport",
+          "buyerReportedAt",
+          "sellerReport",
+          "sellerReportedAt",
+          "statusUpdatedAt",
           "createdAt",
           "updatedAt"
         ]
@@ -1653,6 +1690,22 @@
         },
         "required": [
           "newTime"
+        ]
+      },
+      "ReportOrderStatusPayload": {
+        "type": "object",
+        "properties": {
+          "report": {
+            "type": "string",
+            "enum": [
+              "received",
+              "not_received",
+              "fulfilled"
+            ]
+          }
+        },
+        "required": [
+          "report"
         ]
       },
       "GetOrdersQuery": {
@@ -7602,6 +7655,159 @@
           },
           "401": {
             "description": "Unauthorized - User not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/{id}/report": {
+      "post": {
+        "operationId": "reportOrderStatus",
+        "description": "Report order completion or non-receipt status as buyer or seller.",
+        "tags": [
+          "Orders"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "$ref": "#/components/schemas/ResourceId"
+            },
+            "required": true,
+            "description": "The standard UUID identifier for the resource",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportOrderStatusPayload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Order status successfully reported",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/{id}/dispute": {
+      "post": {
+        "operationId": "disputeOrder",
+        "description": "Dispute an order within the 48-hour window as buyer or seller.",
+        "tags": [
+          "Orders"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "$ref": "#/components/schemas/ResourceId"
+            },
+            "required": true,
+            "description": "The standard UUID identifier for the resource",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Order successfully marked as disputed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/json": {
                 "schema": {
